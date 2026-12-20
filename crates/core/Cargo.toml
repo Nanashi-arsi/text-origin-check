@@ -1,0 +1,15 @@
+[package]
+name = "text-origin-check-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Domain types and text analysis building blocks for Text Origin Check"
+
+[lib]
+name = "text_origin_check_core"
+path = "src/lib.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true

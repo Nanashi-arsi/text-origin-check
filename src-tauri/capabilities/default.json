@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Default capability for the main window. Core permissions only; no filesystem, shell, HTTP, or network access.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

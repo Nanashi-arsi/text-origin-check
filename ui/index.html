@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Text Origin Check</title>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">T</span>
+          <span class="brand-name">Text Origin Check</span>
+        </div>
+
+        <nav class="nav" aria-label="Main">
+          <button type="button" class="nav-item is-active" data-section="Check">
+            Check
+          </button>
+          <button type="button" class="nav-item" data-section="Database">
+            Database
+          </button>
+          <button type="button" class="nav-item" data-section="History">
+            History
+          </button>
+          <button type="button" class="nav-item" data-section="Settings">
+            Settings
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Local only</span>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="empty-state">
+          <p class="eyebrow" id="section-label">Check</p>
+          <h1>Text Origin Check</h1>
+          <p class="empty-text" id="section-text">
+            Nothing here yet. This workspace is ready for the first feature.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
