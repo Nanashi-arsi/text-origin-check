@@ -28,9 +28,14 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Install UI dependencies
+        shell: pwsh
         run: |
           npm.cmd --version
-          npm.cmd --prefix ui install --no-audit --no-fund
+          $output = & npm.cmd --prefix ui install --no-audit --no-fund 2>&1
+          $code = $LASTEXITCODE
+          $output | Select-Object -Last 40 | ForEach-Object { Write-Output "::error::$_" }
+          Write-Output "::warning::npm exit code $code"
+          exit $code
 
       - name: Build Tauri app
         working-directory: src-tauri
