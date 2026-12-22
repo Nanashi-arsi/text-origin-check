@@ -769,7 +769,7 @@ fn count_phrase_hits(words: &[String], phrases: &[&str]) -> usize {
         }
         hits += words
             .windows(phrase_words.len())
-            .filter(|window| window == phrase_words.as_slice())
+            .filter(|window| *window == phrase_words.as_slice())
             .count();
     }
     hits
