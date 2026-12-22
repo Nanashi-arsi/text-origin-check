@@ -28,23 +28,19 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Install UI dependencies
-        shell: pwsh
         working-directory: ui
-        run: |
-          npm.cmd --version
-          $output = & npm.cmd install --no-audit --no-fund 2>&1
-          $code = $LASTEXITCODE
-          $output | Select-Object -Last 40 | ForEach-Object { Write-Output "::error::$_" }
-          Write-Output "::warning::npm exit code $code"
-          exit $code
+        run: npm.cmd install --no-audit --no-fund
 
       - name: Build Tauri app
         shell: pwsh
         working-directory: src-tauri
         run: |
-          $output = & npx.cmd -y @tauri-apps/cli@^2 build 2>&1
+          $log = Join-Path $env:RUNNER_TEMP "tauri-build.log"
+          & npx.cmd -y @tauri-apps/cli@^2 build *>&1 | Tee-Object -FilePath $log
           $code = $LASTEXITCODE
-          $output | Select-Object -Last 80 | ForEach-Object { Write-Output "::error::$_" }
+          $lines = Get-Content $log | ForEach-Object { $_ -replace "\x1b\[[0-9;]*m", "" }
+          $lines | Select-String -Pattern "error" | Select-Object -First 60 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+          $lines | Select-Object -Last 25 | ForEach-Object { Write-Output "::error::TAIL: $_" }
           Write-Output "::warning::tauri build exit code $code"
           exit $code
 
