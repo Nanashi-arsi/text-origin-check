@@ -48,7 +48,9 @@ pub struct SimilarityScore {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct HeuristicFinding {
     pub signal: String,
+    pub group: String,
     pub score: f64,
+    pub value: f64,
     pub detail: String,
 }
 
