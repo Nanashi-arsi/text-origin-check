@@ -3,9 +3,9 @@
 ## Current phase
 
 - Text Origin Check, offline local-first desktop app (Rust + Tauri 2, Windows first).
-- Package com.textorigincheck, current version 0.5.0 (0.4.0 was Check screen).
-- Last feature commit: 8b578a1 (0.5.0 database); Windows exe build workflow added after
-  (5412357..e87e9ab, run 51101418581 green). Branch: arena/031772a6-text-origin-check.
+- Package com.textorigincheck, current version 0.6.0 (0.5.0 was database).
+- Last feature commit: 8b578a1 (0.5.0 database); exe build workflow after (5412357..42cb93a,
+  run 51102876705 green). Branch: arena/031772a6-text-origin-check.
 - Phase 0 skeleton, Phase 1 heuristic engine and Check screen are done.
 - Local database and history are implemented. Plagiarism comparison is not implemented yet.
 
@@ -24,6 +24,12 @@
   document delete. Every analysis auto-saves a check record with full report JSON and text.
 - Database screen: add from file, save checked text, open, delete, send to Check.
 - History screen: list with scores, detail view with findings and fragment highlights, delete.
+- Report redesigned (0.6.0): donut with score out of 100, one-line verdict, group bars
+  (5 capped groups), findings table, per-window bars. Shared renderReportInto for Check/History.
+- Navigation keeps tabs; section switch animates (view-enter fade/slide) and resets scroll.
+- Settings screen is real: theme/lang synced with sidebar, autosave, fragment highlight,
+  analysis window size (120/180/260/360 via analyze_with_window), risk thresholds (levelOf
+  uses settings, defaults 38/62). Persisted in localStorage text-origin-check-settings.
 - Shingles, winnowing and similarity in core are still stubs.
 - User corpus for calibration: 30 own human works, 2 generated, 3 generated and edited.
   Corpus is not in the repo; corpus/ folder at repo root is git-ignored and stays local.

@@ -68,6 +68,20 @@ interface CheckRecord extends CheckSummary {
   report_json: string;
 }
 
+interface AppStatus {
+  name: string;
+  version: string;
+  database_ready: boolean;
+}
+
+interface AppSettings {
+  autosave: boolean;
+  highlight: boolean;
+  windowSize: number;
+  levelMedium: number;
+  levelHigh: number;
+}
+
 const STRINGS: Record<Lang, Record<string, string>> = {
   en: {
     navCheck: "Check",
@@ -129,6 +143,67 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     historySubtitle: "Past checks stored only on this device.",
     refresh: "Refresh",
     noHistory: "No checks yet. Run a check and it will appear here.",
+    of100: "of 100",
+    verdictLow: "No strong signs of machine-generated text were found.",
+    verdictMedium:
+      "Some stylistic signs are present. The text may be partly generated or heavily edited.",
+    verdictHigh:
+      "Strong stylistic signs typical of machine-generated text were found.",
+    groupScoresTitle: "Scores by feature group",
+    windowsTitle: "Fragments",
+    groupRhythm: "Rhythm",
+    groupLexical: "Lexical",
+    groupTemplates: "Templates",
+    groupStructure: "Structure",
+    groupPunctuation: "Punctuation",
+    tableSignal: "Signal",
+    tableGroup: "Group",
+    tableValue: "Value",
+    tablePoints: "Points",
+    tableExplanation: "Explanation",
+    sig_sentence_length_cv: "Sentence rhythm",
+    sig_short_sentence_ratio: "Short sentences",
+    sig_word_length_cv: "Word length variety",
+    sig_moving_type_token_ratio: "Vocabulary richness",
+    sig_hapax_ratio: "One-off words",
+    sig_repeated_trigram_ratio: "Repeated phrases",
+    sig_repeated_sentence_start_ratio: "Repeated sentence starts",
+    sig_adjacent_sentence_similarity: "Similar neighbors",
+    sig_template_phrase_density: "Template phrases",
+    sig_connector_density: "Connectors",
+    sig_paragraph_length_cv: "Paragraph rhythm",
+    sig_question_exclamation_ratio: "Questions and exclamations",
+    sig_comma_variation: "Comma rhythm",
+    sig_list_line_ratio: "List lines",
+    sig_dash_paren_density: "Dashes and parentheses",
+    settingsTitle: "Settings",
+    settingsSubtitle: "Preferences are stored only on this device.",
+    appearanceTitle: "Appearance",
+    themeLabel: "Theme",
+    themeLight: "Light",
+    themeDark: "Dark",
+    languageLabel: "Interface language",
+    analysisTitle: "Analysis",
+    autosaveLabel: "Save checks to history automatically",
+    autosaveHint: "When on, every analysis is added to the History screen.",
+    highlightLabel: "Highlight flagged fragments",
+    highlightHint: "Marks suspicious windows inside the text preview.",
+    windowSizeLabel: "Analysis window size",
+    windowSizeHint:
+      "Longer texts are checked in overlapping fragments of this many words.",
+    thresholdsTitle: "Risk level thresholds",
+    thresholdsHint:
+      "A score at or above the first value is medium risk; at or above the second is high risk.",
+    levelMediumLabel: "Medium from",
+    levelHighLabel: "High from",
+    thresholdsError:
+      "Enter two different numbers from 5 to 95; the first must be lower than the second.",
+    aboutTitle: "About",
+    versionLabel: "Version",
+    dbReadyLabel: "Local database",
+    dbReadyYes: "Ready",
+    dbReadyNo: "Unavailable",
+    noWindows: "No fragments.",
   },
   ru: {
     navCheck: "Проверка",
@@ -190,11 +265,136 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     historySubtitle: "Прошлые проверки хранятся только на этом устройстве.",
     refresh: "Обновить",
     noHistory: "Проверок ещё нет. Запустите проверку, и она появится здесь.",
+    of100: "из 100",
+    verdictLow: "Явных признаков машинно сгенерированного текста не найдено.",
+    verdictMedium:
+      "Есть стилистические признаки; текст мог быть частично сгенерирован или сильно отредактирован.",
+    verdictHigh:
+      "Найдены сильные стилистические признаки, характерные для машинно сгенерированного текста.",
+    groupScoresTitle: "Баллы по группам признаков",
+    windowsTitle: "Фрагменты",
+    groupRhythm: "Ритм",
+    groupLexical: "Лексика",
+    groupTemplates: "Шаблоны",
+    groupStructure: "Структура",
+    groupPunctuation: "Пунктуация",
+    tableSignal: "Признак",
+    tableGroup: "Группа",
+    tableValue: "Значение",
+    tablePoints: "Балл",
+    tableExplanation: "Объяснение",
+    sig_sentence_length_cv: "Ритм предложений",
+    sig_short_sentence_ratio: "Короткие предложения",
+    sig_word_length_cv: "Разнообразие длины слов",
+    sig_moving_type_token_ratio: "Богатство словаря",
+    sig_hapax_ratio: "Слова один раз",
+    sig_repeated_trigram_ratio: "Повторяющиеся фразы",
+    sig_repeated_sentence_start_ratio: "Одинаковые начала предложений",
+    sig_adjacent_sentence_similarity: "Похожие соседние предложения",
+    sig_template_phrase_density: "Шаблонные обороты",
+    sig_connector_density: "Слова-связки",
+    sig_paragraph_length_cv: "Ритм абзацев",
+    sig_question_exclamation_ratio: "Вопросы и восклицания",
+    sig_comma_variation: "Ритм запятых",
+    sig_list_line_ratio: "Строки списками",
+    sig_dash_paren_density: "Тире и скобки",
+    settingsTitle: "Настройки",
+    settingsSubtitle: "Настройки хранятся только на этом устройстве.",
+    appearanceTitle: "Оформление",
+    themeLabel: "Тема",
+    themeLight: "Светлая",
+    themeDark: "Тёмная",
+    languageLabel: "Язык интерфейса",
+    analysisTitle: "Анализ",
+    autosaveLabel: "Автосохранение проверок в историю",
+    autosaveHint: "Когда включено, каждая проверка попадает на экран истории.",
+    highlightLabel: "Подсвечивать подозрительные фрагменты",
+    highlightHint: "Отмечает окна с высоким баллом внутри текста.",
+    windowSizeLabel: "Размер окна анализа",
+    windowSizeHint:
+      "Длинные тексты проверяются перекрывающимися фрагментами по столько слов.",
+    thresholdsTitle: "Пороги уровней риска",
+    thresholdsHint:
+      "Балл не ниже первого значения — средний риск, не ниже второго — высокий.",
+    levelMediumLabel: "Средний риск от",
+    levelHighLabel: "Высокий риск от",
+    thresholdsError:
+      "Введите два разных числа от 5 до 95; первое должно быть меньше второго.",
+    aboutTitle: "О программе",
+    versionLabel: "Версия",
+    dbReadyLabel: "Локальная база данных",
+    dbReadyYes: "Готова",
+    dbReadyNo: "Недоступна",
+    noWindows: "Фрагментов нет.",
   },
 };
 
 const THEME_STORAGE_KEY = "text-origin-check-theme";
 const LANG_STORAGE_KEY = "text-origin-check-lang";
+const SETTINGS_STORAGE_KEY = "text-origin-check-settings";
+
+function loadSettings(): AppSettings {
+  const fallback: AppSettings = {
+    autosave: true,
+    highlight: true,
+    windowSize: 180,
+    levelMedium: 38,
+    levelHigh: 62,
+  };
+  try {
+    const raw = storedValue(SETTINGS_STORAGE_KEY);
+    if (!raw) {
+      return fallback;
+    }
+    const parsed = JSON.parse(raw) as Partial<AppSettings>;
+    if (typeof parsed.autosave === "boolean") {
+      fallback.autosave = parsed.autosave;
+    }
+    if (typeof parsed.highlight === "boolean") {
+      fallback.highlight = parsed.highlight;
+    }
+    if (parsed.windowSize !== undefined && [120, 180, 260, 360].includes(parsed.windowSize)) {
+      fallback.windowSize = parsed.windowSize;
+    }
+    if (
+      typeof parsed.levelMedium === "number" &&
+      parsed.levelMedium >= 5 &&
+      parsed.levelMedium <= 95
+    ) {
+      fallback.levelMedium = Math.round(parsed.levelMedium);
+    }
+    if (
+      typeof parsed.levelHigh === "number" &&
+      parsed.levelHigh >= 5 &&
+      parsed.levelHigh <= 95
+    ) {
+      fallback.levelHigh = Math.round(parsed.levelHigh);
+    }
+    if (fallback.levelMedium >= fallback.levelHigh) {
+      fallback.levelMedium = 38;
+      fallback.levelHigh = 62;
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+let settings: AppSettings = loadSettings();
+
+function saveSettings() {
+  storeValue(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+}
+
+function levelOf(score: number): Level {
+  if (score >= settings.levelHigh) {
+    return "high";
+  }
+  if (score >= settings.levelMedium) {
+    return "medium";
+  }
+  return "low";
+}
 
 function storedValue(key: string): string | null {
   try {
@@ -241,11 +441,27 @@ const themeToggle = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
 const themeIcon = document.querySelector<HTMLElement>("#theme-icon")!;
 const themeLabel = document.querySelector<HTMLElement>("#theme-label")!;
 
+const setThemeLight = document.querySelector<HTMLButtonElement>("#set-theme-light")!;
+const setThemeDark = document.querySelector<HTMLButtonElement>("#set-theme-dark")!;
+const setAutosave = document.querySelector<HTMLInputElement>("#set-autosave")!;
+const setHighlight = document.querySelector<HTMLInputElement>("#set-highlight")!;
+const setWindowSize = document.querySelector<HTMLSelectElement>("#set-window-size")!;
+const setLevelMedium = document.querySelector<HTMLInputElement>("#set-level-medium")!;
+const setLevelHigh = document.querySelector<HTMLInputElement>("#set-level-high")!;
+const setThresholdsError = document.querySelector<HTMLElement>("#set-thresholds-error")!;
+const aboutVersion = document.querySelector<HTMLElement>("#about-version")!;
+const aboutDb = document.querySelector<HTMLElement>("#about-db")!;
+let dbReady: boolean | null = null;
+
 function updateThemeControls() {
   const theme = (document.documentElement.dataset.theme ?? "dark") as Theme;
   themeToggle.setAttribute("aria-pressed", String(theme === "light"));
   themeIcon.textContent = theme === "dark" ? "☀" : "☾";
   themeLabel.textContent = theme === "dark" ? t("toLight") : t("toDark");
+  setThemeLight.classList.toggle("is-active", theme === "light");
+  setThemeDark.classList.toggle("is-active", theme === "dark");
+  setThemeLight.setAttribute("aria-pressed", String(theme === "light"));
+  setThemeDark.setAttribute("aria-pressed", String(theme === "dark"));
 }
 
 function applyTheme(theme: Theme, persist: boolean) {
@@ -262,34 +478,18 @@ themeToggle.addEventListener("click", () => {
   applyTheme(next, true);
 });
 
-const sectionLabel = document.querySelector<HTMLElement>("#section-label")!;
-const sectionText = document.querySelector<HTMLElement>("#section-text")!;
 const viewCheck = document.querySelector<HTMLElement>("#view-check")!;
 const viewDatabase = document.querySelector<HTMLElement>("#view-database")!;
 const viewHistory = document.querySelector<HTMLElement>("#view-history")!;
-const viewPlaceholder = document.querySelector<HTMLElement>("#view-placeholder")!;
+const viewSettings = document.querySelector<HTMLElement>("#view-settings")!;
+const contentArea = document.querySelector<HTMLElement>(".content")!;
 const navItems = document.querySelectorAll<HTMLButtonElement>(".nav-item");
 let activeSection = "check";
 
-function sectionTitle(section: string): string {
-  const keyBySection: Record<string, string> = {
-    check: "navCheck",
-    database: "navDatabase",
-    history: "navHistory",
-    settings: "navSettings",
-  };
-  return t(keyBySection[section] ?? "navCheck");
-}
-
-function updatePlaceholder() {
-  sectionLabel.textContent = sectionTitle(activeSection);
-  sectionText.textContent = t("placeholderText").replace(
-    "{section}",
-    sectionTitle(activeSection),
-  );
-}
-
 function showSection(section: string) {
+  if (section === activeSection) {
+    return;
+  }
   activeSection = section;
   navItems.forEach((item) => {
     item.classList.toggle("is-active", item.dataset.section === section);
@@ -297,9 +497,21 @@ function showSection(section: string) {
   viewCheck.hidden = section !== "check";
   viewDatabase.hidden = section !== "database";
   viewHistory.hidden = section !== "history";
-  viewPlaceholder.hidden = section !== "settings";
+  viewSettings.hidden = section !== "settings";
+  const target =
+    section === "database"
+      ? viewDatabase
+      : section === "history"
+        ? viewHistory
+        : section === "settings"
+          ? viewSettings
+          : viewCheck;
+  target.classList.remove("view-enter");
+  void target.offsetWidth;
+  target.classList.add("view-enter");
+  contentArea.scrollTop = 0;
   if (section === "settings") {
-    updatePlaceholder();
+    void loadAppStatus();
   } else if (section === "database") {
     void loadDocuments();
   } else if (section === "history") {
@@ -319,12 +531,72 @@ const clearBtn = document.querySelector<HTMLButtonElement>("#clear-btn")!;
 const saveDocBtn = document.querySelector<HTMLButtonElement>("#save-doc-btn")!;
 const fileInput = document.querySelector<HTMLInputElement>("#file-input")!;
 const statusLine = document.querySelector<HTMLElement>("#status-line")!;
-const resultPanel = document.querySelector<HTMLElement>("#result-panel")!;
-const resultScore = document.querySelector<HTMLElement>("#result-score")!;
-const resultLevel = document.querySelector<HTMLElement>("#result-level")!;
-const resultMeta = document.querySelector<HTMLElement>("#result-meta")!;
-const findingsList = document.querySelector<HTMLUListElement>("#findings-list")!;
-const fragmentPreview = document.querySelector<HTMLElement>("#fragment-preview")!;
+interface ReportRefs {
+  panel: HTMLElement;
+  hero: HTMLElement;
+  donutValue: SVGCircleElement;
+  score: HTMLElement;
+  level: HTMLElement;
+  verdict: HTMLElement;
+  meta: HTMLElement;
+  groupBars: HTMLElement;
+  findingsWrap: HTMLElement;
+  findingsBody: HTMLTableSectionElement;
+  findingsEmpty: HTMLElement;
+  windowBars: HTMLElement;
+  fragmentPreview: HTMLElement;
+}
+
+function buildReportRefs(ids: Record<string, string>): ReportRefs {
+  const pick = <T extends Element = HTMLElement>(key: string): T =>
+    document.querySelector<T>(`#${ids[key]}`)!;
+  return {
+    panel: pick("panel"),
+    hero: pick("hero"),
+    donutValue: pick<SVGCircleElement>("donut"),
+    score: pick("score"),
+    level: pick("level"),
+    verdict: pick("verdict"),
+    meta: pick("meta"),
+    groupBars: pick("groupBars"),
+    findingsWrap: pick("findingsWrap"),
+    findingsBody: pick<HTMLTableSectionElement>("findingsBody"),
+    findingsEmpty: pick("findingsEmpty"),
+    windowBars: pick("windowBars"),
+    fragmentPreview: pick("fragmentPreview"),
+  };
+}
+
+const checkRefs = buildReportRefs({
+  panel: "result-panel",
+  hero: "result-hero",
+  donut: "result-donut-value",
+  score: "result-score",
+  level: "result-level",
+  verdict: "result-verdict",
+  meta: "result-meta",
+  groupBars: "group-bars",
+  findingsWrap: "findings-table-wrap",
+  findingsBody: "findings-body",
+  findingsEmpty: "findings-empty",
+  windowBars: "window-bars",
+  fragmentPreview: "fragment-preview",
+});
+const historyRefs = buildReportRefs({
+  panel: "check-detail",
+  hero: "hist-hero",
+  donut: "hist-donut-value",
+  score: "hist-score",
+  level: "hist-level",
+  verdict: "hist-verdict",
+  meta: "hist-meta",
+  groupBars: "hist-group-bars",
+  findingsWrap: "hist-findings-table-wrap",
+  findingsBody: "hist-findings-body",
+  findingsEmpty: "hist-findings-empty",
+  windowBars: "hist-window-bars",
+  fragmentPreview: "hist-fragment-preview",
+});
 const langButtons = document.querySelectorAll<HTMLButtonElement>(".lang-btn");
 
 const dbTitleInput = document.querySelector<HTMLInputElement>("#db-title-input")!;
@@ -344,13 +616,6 @@ const historyRefreshBtn = document.querySelector<HTMLButtonElement>("#history-re
 const historyStatus = document.querySelector<HTMLElement>("#history-status")!;
 const checksList = document.querySelector<HTMLUListElement>("#checks-list")!;
 const checkDetail = document.querySelector<HTMLElement>("#check-detail")!;
-const histScore = document.querySelector<HTMLElement>("#hist-score")!;
-const histLevel = document.querySelector<HTMLElement>("#hist-level")!;
-const histMeta = document.querySelector<HTMLElement>("#hist-meta")!;
-const histFindings = document.querySelector<HTMLUListElement>("#hist-findings")!;
-const histFragmentPreview = document.querySelector<HTMLElement>(
-  "#hist-fragment-preview",
-)!;
 const deleteCheckBtn = document.querySelector<HTMLButtonElement>("#delete-check-btn")!;
 
 let lastReport: HeuristicReport | null = null;
@@ -398,7 +663,7 @@ function applyLanguage(lang: Lang, persist: boolean) {
     button.setAttribute("aria-pressed", String(isActive));
   });
   updateThemeControls();
-  updatePlaceholder();
+  syncSettingsControls();
   renderDocuments();
   renderChecks();
   if (lastReport) {
@@ -428,13 +693,55 @@ function levelText(level: Level): string {
   return t("levelLow");
 }
 
+function signalLabel(signal: string): string {
+  const key = `sig_${signal}`;
+  return STRINGS[currentLang][key] ?? STRINGS.en[key] ?? signal.replace(/_/g, " ");
+}
+
+const GROUP_LABEL_KEYS: Record<string, string> = {
+  rhythm: "groupRhythm",
+  lexical: "groupLexical",
+  templates: "groupTemplates",
+  structure: "groupStructure",
+  punctuation: "groupPunctuation",
+};
+
+function groupLabel(group: string): string {
+  const key = GROUP_LABEL_KEYS[group];
+  return key ? t(key) : group;
+}
+
+function formatValue(value: number): string {
+  if (!Number.isFinite(value)) {
+    return "–";
+  }
+  const abs = Math.abs(value);
+  if (abs >= 100) {
+    return value.toFixed(0);
+  }
+  if (abs >= 10) {
+    return value.toFixed(1);
+  }
+  if (abs >= 1) {
+    return value.toFixed(2);
+  }
+  return value.toFixed(3);
+}
+
+function sliceByBytes(text: string, startByte: number, endByte: number): string {
+  const map = byteOffsetMap(text);
+  const start = map.get(startByte) ?? text.length;
+  const end = map.get(endByte) ?? text.length;
+  return text.slice(start, end);
+}
+
 function findingElement(finding: HeuristicFinding): HTMLLIElement {
   const item = document.createElement("li");
   item.className = "finding-item";
   const head = document.createElement("div");
   head.className = "finding-head";
   const name = document.createElement("span");
-  name.textContent = finding.signal.replace(/_/g, " ");
+  name.textContent = signalLabel(finding.signal);
   const points = document.createElement("span");
   points.className = "finding-points";
   points.textContent = `+${finding.score.toFixed(1)} ${t("points")}`;
@@ -527,45 +834,135 @@ function renderFragments(
   }
 }
 
-function renderResult(report: HeuristicReport, text: string) {
-  resultPanel.hidden = false;
-  resultScore.textContent = String(Math.round(report.score));
-  resultLevel.textContent = levelText(report.level);
-  resultLevel.className = `level-badge level-${report.level}`;
-  resultMeta.textContent = [
+const DONUT_CIRCUMFERENCE = 2 * Math.PI * 52;
+
+const GROUP_DEFS: { key: string; labelKey: string; cap: number }[] = [
+  { key: "rhythm", labelKey: "groupRhythm", cap: 30 },
+  { key: "lexical", labelKey: "groupLexical", cap: 25 },
+  { key: "templates", labelKey: "groupTemplates", cap: 20 },
+  { key: "structure", labelKey: "groupStructure", cap: 10 },
+  { key: "punctuation", labelKey: "groupPunctuation", cap: 15 },
+];
+
+function barFillClass(ratio: number): string {
+  if (ratio >= 0.66) {
+    return "fill-high";
+  }
+  if (ratio >= 0.4) {
+    return "fill-medium";
+  }
+  return "fill-low";
+}
+
+function renderReportInto(
+  refs: ReportRefs,
+  report: HeuristicReport,
+  text: string,
+  metaExtra: string[],
+) {
+  refs.panel.hidden = false;
+  const level = levelOf(report.score);
+  refs.hero.className = `report-hero level-${level}`;
+  refs.score.textContent = String(Math.round(report.score));
+  const frac = Math.max(0, Math.min(1, report.score / 100));
+  refs.donutValue.style.strokeDasharray = `${(DONUT_CIRCUMFERENCE * frac).toFixed(1)} ${DONUT_CIRCUMFERENCE.toFixed(1)}`;
+  refs.level.textContent = levelText(level);
+  refs.level.className = `level-badge level-${level}`;
+  refs.verdict.textContent = t(
+    level === "high"
+      ? "verdictHigh"
+      : level === "medium"
+        ? "verdictMedium"
+        : "verdictLow",
+  );
+  refs.meta.textContent = [
+    ...metaExtra,
     `${t("language")}: ${report.language}`,
-    `${t("confidence")}: ${report.confidence.toFixed(2)}`,
+    `${t("confidence")}: ${Math.round(report.confidence * 100)}%`,
     `${report.word_count} ${t("words")}`,
     `${report.sentence_count} ${t("sentences")}`,
     `${report.paragraph_count} ${t("paragraphs")}`,
   ].join(" · ");
 
-  findingsList.replaceChildren();
-  if (report.findings.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "finding-item";
-    empty.textContent = t("noFindings");
-    findingsList.append(empty);
-  } else {
-    for (const finding of report.findings.slice(0, 8)) {
-      findingsList.append(findingElement(finding));
-    }
+  refs.groupBars.replaceChildren();
+  for (const group of GROUP_DEFS) {
+    const sum = report.findings
+      .filter((finding) => finding.group === group.key)
+      .reduce((total, finding) => total + finding.score, 0);
+    const ratio = group.cap > 0 ? sum / group.cap : 0;
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    const label = document.createElement("span");
+    label.textContent = t(group.labelKey);
+    const track = document.createElement("div");
+    track.className = "bar-track";
+    const fill = document.createElement("div");
+    fill.className = `bar-fill ${barFillClass(ratio)}`;
+    fill.style.width = `${Math.min(100, ratio * 100).toFixed(1)}%`;
+    track.append(fill);
+    const value = document.createElement("span");
+    value.className = "bar-value";
+    value.textContent = `${sum.toFixed(1)} / ${group.cap}`;
+    row.append(label, track, value);
+    refs.groupBars.append(row);
   }
-  const worstWindows = [...report.windows]
-    .filter((window) => window.score >= 38)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
-  for (const window of worstWindows) {
-    const item = document.createElement("li");
-    item.className = "finding-item";
-    const head = document.createElement("div");
-    head.className = "finding-head";
-    const name = document.createElement("span");
-    name.textContent = `${t("windowLabel")} ${window.start_word}–${window.end_word}`;
-    const points = document.createElement("span");
-    points.className = "finding-points";
-    points.textContent = `${Math.round(window.score)} ${t("points")}`;
-    head.append(name, points);
+
+  refs.findingsBody.replaceChildren();
+  const hasFindings = report.findings.length > 0;
+  refs.findingsWrap.hidden = !hasFindings;
+  refs.findingsEmpty.hidden = hasFindings;
+  refs.findingsEmpty.textContent = t("noFindings");
+  for (const finding of report.findings) {
+    const row = document.createElement("tr");
+    const signalCell = document.createElement("td");
+    signalCell.textContent = signalLabel(finding.signal);
+    const groupCell = document.createElement("td");
+    groupCell.textContent = groupLabel(finding.group);
+    const valueCell = document.createElement("td");
+    valueCell.className = "num";
+    valueCell.textContent = formatValue(finding.value);
+    const pointsCell = document.createElement("td");
+    pointsCell.className = "num";
+    pointsCell.textContent = `+${finding.score.toFixed(1)}`;
+    const detailCell = document.createElement("td");
+    detailCell.textContent = finding.detail;
+    row.append(signalCell, groupCell, valueCell, pointsCell, detailCell);
+    refs.findingsBody.append(row);
+  }
+
+  refs.windowBars.replaceChildren();
+  if (report.windows.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "finding-detail";
+    empty.textContent = t("noWindows");
+    refs.windowBars.append(empty);
+  }
+  for (const window of report.windows) {
+    const block = document.createElement("div");
+    block.className = "window-block";
+    const windowLevel = levelOf(window.score);
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    const label = document.createElement("span");
+    label.textContent = `${t("windowLabel")} ${window.start_word}–${window.end_word}`;
+    const track = document.createElement("div");
+    track.className = "bar-track";
+    const fill = document.createElement("div");
+    fill.className = `bar-fill ${barFillClass(window.score / 100)}`;
+    fill.style.width = `${Math.max(0, Math.min(100, window.score)).toFixed(1)}%`;
+    track.append(fill);
+    const value = document.createElement("span");
+    value.className = "bar-value";
+    value.textContent = String(Math.round(window.score));
+    value.setAttribute("title", levelText(windowLevel));
+    row.append(label, track, value);
+    const snippet = document.createElement("p");
+    snippet.className = "window-snippet";
+    const rawSnippet = sliceByBytes(text, window.start_offset, window.end_offset)
+      .replace(/\s+/g, " ")
+      .trim();
+    snippet.textContent =
+      rawSnippet.length > 140 ? `${rawSnippet.slice(0, 140)}…` : rawSnippet;
     const details = document.createElement("details");
     details.className = "window-details";
     const summary = document.createElement("summary");
@@ -584,10 +981,19 @@ function renderResult(report: HeuristicReport, text: string) {
       }
       details.append(nested);
     }
-    item.append(head, details);
-    findingsList.append(item);
+    block.append(row, snippet, details);
+    refs.windowBars.append(block);
   }
-  renderFragments(text, report, fragmentPreview);
+
+  if (settings.highlight) {
+    renderFragments(text, report, refs.fragmentPreview);
+  } else {
+    refs.fragmentPreview.textContent = text;
+  }
+}
+
+function renderResult(report: HeuristicReport, text: string) {
+  renderReportInto(checkRefs, report, text, []);
 }
 
 textInput.addEventListener("input", () => {
@@ -604,22 +1010,29 @@ analyzeBtn.addEventListener("click", async () => {
   analyzeBtn.textContent = t("analyzing");
   setStatus(statusLine, "");
   try {
-    const report = await invoke<HeuristicReport>("analyze_text", { text });
+    const report = await invoke<HeuristicReport>("analyze_text", {
+      text,
+      windowSize: settings.windowSize,
+    });
     lastReport = report;
     lastText = text;
     renderResult(report, text);
     const doneMessage = `${t("done")} ${report.word_count} ${t("words")}, ${report.sentence_count} ${t("sentences")}.`;
-    try {
-      await invoke<CheckSummary>("record_check", {
-        title: currentTitle(text),
-        sourceName: currentSourceName,
-        documentId: null,
-        text,
-        report,
-      });
+    if (!settings.autosave) {
       setStatus(statusLine, doneMessage);
-    } catch {
-      setStatus(statusLine, `${doneMessage} ${t("historySaveFailed")}`);
+    } else {
+      try {
+        await invoke<CheckSummary>("record_check", {
+          title: currentTitle(text),
+          sourceName: currentSourceName,
+          documentId: null,
+          text,
+          report,
+        });
+        setStatus(statusLine, doneMessage);
+      } catch {
+        setStatus(statusLine, `${doneMessage} ${t("historySaveFailed")}`);
+      }
     }
   } catch {
     setStatus(statusLine, t("analyzeFailed"), true);
@@ -635,7 +1048,7 @@ clearBtn.addEventListener("click", () => {
   saveDocBtn.disabled = true;
   lastReport = null;
   lastText = "";
-  resultPanel.hidden = true;
+  checkRefs.panel.hidden = true;
   setStatus(statusLine, "");
   textInput.focus();
 });
@@ -688,7 +1101,7 @@ fileInput.addEventListener("change", async () => {
     saveDocBtn.disabled = !text.trim();
     lastReport = null;
     lastText = "";
-    resultPanel.hidden = true;
+    checkRefs.panel.hidden = true;
     setStatus(statusLine, `${t("fileLoaded")}: ${file.name}`);
   } catch (error) {
     setStatus(statusLine, importErrorMessage(error), true);
@@ -820,7 +1233,7 @@ checkDocBtn.addEventListener("click", () => {
   saveDocBtn.disabled = !selectedDocument.content.trim();
   lastReport = null;
   lastText = "";
-  resultPanel.hidden = true;
+  checkRefs.panel.hidden = true;
   showSection("check");
   setStatus(statusLine, `${t("fileLoaded")}: ${selectedDocument.title || t("untitled")}`);
 });
@@ -861,8 +1274,9 @@ function renderChecks() {
     score.className = "item-score";
     score.textContent = String(Math.round(check.score));
     const badge = document.createElement("span");
-    badge.className = `level-badge level-${check.level}`;
-    badge.textContent = levelText(check.level);
+    const badgeLevel = levelOf(check.score);
+    badge.className = `level-badge level-${badgeLevel}`;
+    badge.textContent = levelText(badgeLevel);
     actions.append(
       score,
       badge,
@@ -893,28 +1307,9 @@ async function openCheck(id: string) {
     const report = JSON.parse(record.report_json) as HeuristicReport;
     selectedCheckId = record.id;
     checkDetail.hidden = false;
-    histScore.textContent = String(Math.round(record.score));
-    histLevel.textContent = levelText(record.level);
-    histLevel.className = `level-badge level-${record.level}`;
-    histMeta.textContent = [
+    renderReportInto(historyRefs, report, record.text, [
       formatDate(record.created_at),
-      `${t("language")}: ${record.language}`,
-      `${t("confidence")}: ${record.confidence.toFixed(2)}`,
-      `${record.word_count} ${t("words")}`,
-      `${record.sentence_count} ${t("sentences")}`,
-    ].join(" · ");
-    histFindings.replaceChildren();
-    if (report.findings.length === 0) {
-      const empty = document.createElement("li");
-      empty.className = "finding-item";
-      empty.textContent = t("noFindings");
-      histFindings.append(empty);
-    } else {
-      for (const finding of report.findings.slice(0, 8)) {
-        histFindings.append(findingElement(finding));
-      }
-    }
-    renderFragments(record.text, report, histFragmentPreview);
+    ]);
     setStatus(historyStatus, "");
   } catch {
     setStatus(historyStatus, t("loadFailed"), true);
@@ -941,6 +1336,87 @@ deleteCheckBtn.addEventListener("click", () => {
     void deleteCheck(selectedCheckId);
   }
 });
+
+function syncSettingsControls() {
+  setAutosave.checked = settings.autosave;
+  setHighlight.checked = settings.highlight;
+  setWindowSize.value = String(settings.windowSize);
+  if (document.activeElement !== setLevelMedium) {
+    setLevelMedium.value = String(settings.levelMedium);
+  }
+  if (document.activeElement !== setLevelHigh) {
+    setLevelHigh.value = String(settings.levelHigh);
+  }
+  aboutDb.textContent =
+    dbReady === null ? "—" : dbReady ? t("dbReadyYes") : t("dbReadyNo");
+}
+
+async function loadAppStatus() {
+  try {
+    const status = await invoke<AppStatus>("app_status");
+    aboutVersion.textContent = status.version;
+    dbReady = status.database_ready;
+  } catch {
+    aboutVersion.textContent = "—";
+    dbReady = false;
+  }
+  syncSettingsControls();
+}
+
+setThemeLight.addEventListener("click", () => applyTheme("light", true));
+setThemeDark.addEventListener("click", () => applyTheme("dark", true));
+
+setAutosave.addEventListener("change", () => {
+  settings.autosave = setAutosave.checked;
+  saveSettings();
+});
+
+setHighlight.addEventListener("change", () => {
+  settings.highlight = setHighlight.checked;
+  saveSettings();
+  if (lastReport) {
+    renderResult(lastReport, lastText);
+  }
+});
+
+setWindowSize.addEventListener("change", () => {
+  const value = Number(setWindowSize.value);
+  if ([120, 180, 260, 360].includes(value)) {
+    settings.windowSize = value;
+    saveSettings();
+  }
+});
+
+function onThresholdsChange() {
+  const medium = Number(setLevelMedium.value);
+  const high = Number(setLevelHigh.value);
+  const valid =
+    Number.isInteger(medium) &&
+    Number.isInteger(high) &&
+    medium >= 5 &&
+    medium <= 95 &&
+    high >= 5 &&
+    high <= 95 &&
+    medium < high;
+  if (!valid) {
+    setThresholdsError.hidden = false;
+    setLevelMedium.value = String(settings.levelMedium);
+    setLevelHigh.value = String(settings.levelHigh);
+    return;
+  }
+  setThresholdsError.hidden = true;
+  settings.levelMedium = medium;
+  settings.levelHigh = high;
+  saveSettings();
+  if (lastReport) {
+    renderResult(lastReport, lastText);
+  }
+}
+
+setLevelMedium.addEventListener("change", onThresholdsChange);
+setLevelHigh.addEventListener("change", onThresholdsChange);
+
+syncSettingsControls();
 
 applyTheme(storedTheme() ?? systemTheme(), false);
 applyLanguage(currentLang, false);

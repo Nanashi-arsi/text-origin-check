@@ -121,14 +121,54 @@
           </div>
 
           <div class="panel" id="result-panel" hidden>
-            <div class="result-head">
-              <span class="score-badge" id="result-score">0</span>
-              <span class="level-badge level-low" id="result-level">Low</span>
+            <div class="report-hero level-low" id="result-hero">
+              <div class="donut-wrap">
+                <svg class="donut" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="donut-track" cx="60" cy="60" r="52"></circle>
+                  <circle
+                    class="donut-value"
+                    id="result-donut-value"
+                    cx="60"
+                    cy="60"
+                    r="52"
+                  ></circle>
+                </svg>
+                <div class="donut-center">
+                  <span class="donut-score" id="result-score">0</span>
+                  <small data-i18n="of100">of 100</small>
+                </div>
+              </div>
+              <div class="report-head-text">
+                <span class="level-badge level-low" id="result-level">Low</span>
+                <p class="report-verdict" id="result-verdict"></p>
+                <div class="result-meta" id="result-meta"></div>
+              </div>
             </div>
-            <div class="result-meta" id="result-meta"></div>
+
+            <h2 class="result-section-title" data-i18n="groupScoresTitle">
+              Scores by feature group
+            </h2>
+            <div class="bars" id="group-bars"></div>
 
             <h2 class="result-section-title" data-i18n="findingsTitle">Findings</h2>
-            <ul class="findings-list" id="findings-list"></ul>
+            <div class="findings-table-wrap" id="findings-table-wrap">
+              <table class="findings-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="tableSignal">Signal</th>
+                    <th data-i18n="tableGroup">Group</th>
+                    <th class="num" data-i18n="tableValue">Value</th>
+                    <th class="num" data-i18n="tablePoints">Points</th>
+                    <th data-i18n="tableExplanation">Explanation</th>
+                  </tr>
+                </thead>
+                <tbody id="findings-body"></tbody>
+              </table>
+            </div>
+            <p class="finding-detail" id="findings-empty" hidden></p>
+
+            <h2 class="result-section-title" data-i18n="windowsTitle">Fragments</h2>
+            <div class="window-bars" id="window-bars"></div>
 
             <h2 class="result-section-title" data-i18n="fragmentsTitle">
               Flagged fragments
@@ -208,13 +248,55 @@
           </div>
 
           <div class="panel" id="check-detail" hidden>
-            <div class="result-head">
-              <span class="score-badge" id="hist-score">0</span>
-              <span class="level-badge level-low" id="hist-level">Low</span>
+            <div class="report-hero level-low" id="hist-hero">
+              <div class="donut-wrap">
+                <svg class="donut" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="donut-track" cx="60" cy="60" r="52"></circle>
+                  <circle
+                    class="donut-value"
+                    id="hist-donut-value"
+                    cx="60"
+                    cy="60"
+                    r="52"
+                  ></circle>
+                </svg>
+                <div class="donut-center">
+                  <span class="donut-score" id="hist-score">0</span>
+                  <small data-i18n="of100">of 100</small>
+                </div>
+              </div>
+              <div class="report-head-text">
+                <span class="level-badge level-low" id="hist-level">Low</span>
+                <p class="report-verdict" id="hist-verdict"></p>
+                <div class="result-meta" id="hist-meta"></div>
+              </div>
             </div>
-            <div class="result-meta" id="hist-meta"></div>
+
+            <h2 class="result-section-title" data-i18n="groupScoresTitle">
+              Scores by feature group
+            </h2>
+            <div class="bars" id="hist-group-bars"></div>
+
             <h2 class="result-section-title" data-i18n="findingsTitle">Findings</h2>
-            <ul class="findings-list" id="hist-findings"></ul>
+            <div class="findings-table-wrap" id="hist-findings-table-wrap">
+              <table class="findings-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="tableSignal">Signal</th>
+                    <th data-i18n="tableGroup">Group</th>
+                    <th class="num" data-i18n="tableValue">Value</th>
+                    <th class="num" data-i18n="tablePoints">Points</th>
+                    <th data-i18n="tableExplanation">Explanation</th>
+                  </tr>
+                </thead>
+                <tbody id="hist-findings-body"></tbody>
+              </table>
+            </div>
+            <p class="finding-detail" id="hist-findings-empty" hidden></p>
+
+            <h2 class="result-section-title" data-i18n="windowsTitle">Fragments</h2>
+            <div class="window-bars" id="hist-window-bars"></div>
+
             <h2 class="result-section-title" data-i18n="fragmentsTitle">Flagged fragments</h2>
             <div class="fragment-preview" id="hist-fragment-preview"></div>
             <div class="check-actions">
@@ -225,13 +307,153 @@
           </div>
         </section>
 
-        <section class="empty-state" id="view-placeholder" hidden>
-          <div class="empty-card">
-            <p class="eyebrow" id="section-label">Database</p>
-            <h1>Text Origin Check</h1>
-            <p class="empty-text" id="section-text">
-              Nothing here yet. This workspace is ready for the first feature.
+        <section class="check-view" id="view-settings" hidden>
+          <div>
+            <p class="eyebrow" data-i18n="navSettings">Settings</p>
+            <h1 class="check-title" data-i18n="settingsTitle">Settings</h1>
+            <p class="check-subtitle" data-i18n="settingsSubtitle">
+              Preferences are stored only on this device.
             </p>
+          </div>
+
+          <div class="panel">
+            <h2 class="result-section-title" style="margin-top: 0" data-i18n="appearanceTitle">
+              Appearance
+            </h2>
+            <div class="settings-row">
+              <div>
+                <div class="settings-label" data-i18n="themeLabel">Theme</div>
+              </div>
+              <div class="segmented">
+                <button
+                  type="button"
+                  class="button button-ghost setting-toggle"
+                  id="set-theme-light"
+                  data-i18n="themeLight"
+                >
+                  Light
+                </button>
+                <button
+                  type="button"
+                  class="button button-ghost setting-toggle"
+                  id="set-theme-dark"
+                  data-i18n="themeDark"
+                >
+                  Dark
+                </button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-label" data-i18n="languageLabel">
+                  Interface language
+                </div>
+              </div>
+              <div class="segmented">
+                <button type="button" class="button button-ghost lang-btn" data-lang="en">
+                  EN
+                </button>
+                <button type="button" class="button button-ghost lang-btn" data-lang="ru">
+                  RU
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="result-section-title" style="margin-top: 0" data-i18n="analysisTitle">
+              Analysis
+            </h2>
+            <div class="settings-row">
+              <div>
+                <div class="settings-label" data-i18n="autosaveLabel">
+                  Save checks to history automatically
+                </div>
+                <p class="settings-hint" data-i18n="autosaveHint">
+                  When on, every analysis is added to the History screen.
+                </p>
+              </div>
+              <input type="checkbox" class="switch" id="set-autosave" />
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-label" data-i18n="highlightLabel">
+                  Highlight flagged fragments
+                </div>
+                <p class="settings-hint" data-i18n="highlightHint">
+                  Marks suspicious windows inside the text preview.
+                </p>
+              </div>
+              <input type="checkbox" class="switch" id="set-highlight" />
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-label" data-i18n="windowSizeLabel">
+                  Analysis window size
+                </div>
+                <p class="settings-hint" data-i18n="windowSizeHint">
+                  Longer texts are checked in overlapping fragments of this many words.
+                </p>
+              </div>
+              <select class="select-input" id="set-window-size">
+                <option value="120">120</option>
+                <option value="180">180</option>
+                <option value="260">260</option>
+                <option value="360">360</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="result-section-title" style="margin-top: 0" data-i18n="thresholdsTitle">
+              Risk level thresholds
+            </h2>
+            <p class="settings-hint" data-i18n="thresholdsHint">
+              A score at or above the first value is medium risk; at or above the second is high risk.
+            </p>
+            <div class="settings-row">
+              <label class="settings-label" for="set-level-medium" data-i18n="levelMediumLabel">
+                Medium from
+              </label>
+              <input
+                class="number-input"
+                id="set-level-medium"
+                type="number"
+                min="5"
+                max="95"
+                step="1"
+              />
+            </div>
+            <div class="settings-row">
+              <label class="settings-label" for="set-level-high" data-i18n="levelHighLabel">
+                High from
+              </label>
+              <input
+                class="number-input"
+                id="set-level-high"
+                type="number"
+                min="5"
+                max="95"
+                step="1"
+              />
+            </div>
+            <p class="field-error" id="set-thresholds-error" hidden data-i18n="thresholdsError">
+              Enter two different numbers from 5 to 95; the first must be lower than the second.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h2 class="result-section-title" style="margin-top: 0" data-i18n="aboutTitle">
+              About
+            </h2>
+            <div class="settings-row">
+              <span class="settings-label" data-i18n="versionLabel">Version</span>
+              <span id="about-version">—</span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-label" data-i18n="dbReadyLabel">Local database</span>
+              <span id="about-db">—</span>
+            </div>
           </div>
         </section>
       </main>

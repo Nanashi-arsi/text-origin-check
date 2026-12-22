@@ -101,6 +101,10 @@ struct RawFeature {
 }
 
 pub fn analyze(text: &str) -> HeuristicReport {
+    analyze_with_window(text, 180)
+}
+
+pub fn analyze_with_window(text: &str, window_words: usize) -> HeuristicReport {
     let language = detect_language(text);
     if text.trim().is_empty() {
         return HeuristicReport {
@@ -123,7 +127,7 @@ pub fn analyze(text: &str) -> HeuristicReport {
         .collect();
     let word_count: usize = sentence_word_counts.iter().sum();
     let (_doc_score, doc_findings) = compute_scope(text, &sentences, &paragraphs, language);
-    let ranges = window_ranges(&sentence_word_counts);
+    let ranges = window_ranges(&sentence_word_counts, window_words);
     let mut windows = Vec::new();
     let mut window_scores = Vec::new();
     for (start_idx, end_idx) in ranges {
@@ -197,13 +201,13 @@ fn confidence_for(word_count: usize, sentence_count: usize) -> f64 {
     confidence
 }
 
-fn window_ranges(sentence_word_counts: &[usize]) -> Vec<(usize, usize)> {
+fn window_ranges(sentence_word_counts: &[usize], window_words: usize) -> Vec<(usize, usize)> {
     let total: usize = sentence_word_counts.iter().sum();
     let count = sentence_word_counts.len();
     if count == 0 {
         return Vec::new();
     }
-    if total <= 220 {
+    if total <= window_words + 40 {
         return vec![(0, count)];
     }
     let mut ranges = Vec::new();
@@ -211,7 +215,7 @@ fn window_ranges(sentence_word_counts: &[usize]) -> Vec<(usize, usize)> {
     while start < count {
         let mut end = start;
         let mut words = 0usize;
-        while end < count && words < 180 {
+        while end < count && words < window_words {
             words += sentence_word_counts[end];
             end += 1;
         }

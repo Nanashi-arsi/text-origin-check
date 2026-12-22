@@ -1,7 +1,7 @@
 use serde::Serialize;
 use tauri::State;
 
-use text_origin_check_core::heuristics::{analyze, HeuristicReport};
+use text_origin_check_core::heuristics::{analyze_with_window, HeuristicReport};
 use text_origin_check_core::preprocessing::detect_language;
 
 use crate::db::{self, CheckRecord, CheckSummary, DocumentRecord, DocumentSummary};
@@ -24,8 +24,8 @@ pub fn app_status(state: State<'_, AppState>) -> AppStatus {
 }
 
 #[tauri::command]
-pub fn analyze_text(text: String) -> HeuristicReport {
-    analyze(&text)
+pub fn analyze_text(text: String, window_size: Option<usize>) -> HeuristicReport {
+    analyze_with_window(&text, window_size.unwrap_or(180).clamp(80, 400))
 }
 
 #[tauri::command]
