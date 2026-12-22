@@ -28,11 +28,13 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Install UI dependencies
-        run: npm --prefix ui install
+        run: |
+          npm.cmd --version
+          npm.cmd --prefix ui install --no-audit --no-fund
 
       - name: Build Tauri app
         working-directory: src-tauri
-        run: npx -y @tauri-apps/cli@^2 build
+        run: npx.cmd -y @tauri-apps/cli@^2 build
 
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
