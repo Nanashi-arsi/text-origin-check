@@ -14,7 +14,10 @@ pub fn run() {
             app.manage(state::AppState::new(connection, database_path));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![commands::app_status])
+        .invoke_handler(tauri::generate_handler![
+            commands::app_status,
+            commands::analyze_text
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Text Origin Check");
 }

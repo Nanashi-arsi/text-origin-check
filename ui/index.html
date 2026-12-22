@@ -14,16 +14,36 @@
         </div>
 
         <nav class="nav" aria-label="Main">
-          <button type="button" class="nav-item is-active" data-section="Check">
+          <button
+            type="button"
+            class="nav-item is-active"
+            data-section="check"
+            data-i18n="navCheck"
+          >
             Check
           </button>
-          <button type="button" class="nav-item" data-section="Database">
+          <button
+            type="button"
+            class="nav-item"
+            data-section="database"
+            data-i18n="navDatabase"
+          >
             Database
           </button>
-          <button type="button" class="nav-item" data-section="History">
+          <button
+            type="button"
+            class="nav-item"
+            data-section="history"
+            data-i18n="navHistory"
+          >
             History
           </button>
-          <button type="button" class="nav-item" data-section="Settings">
+          <button
+            type="button"
+            class="nav-item"
+            data-section="settings"
+            data-i18n="navSettings"
+          >
             Settings
           </button>
         </nav>
@@ -39,16 +59,78 @@
           <span class="theme-label" id="theme-label">Light</span>
         </button>
 
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+        </div>
+
         <div class="sidebar-footer">
           <span class="status-dot" aria-hidden="true"></span>
-          <span>Local only</span>
+          <span data-i18n="localOnly">Local only</span>
         </div>
       </aside>
 
       <main class="content">
-        <section class="empty-state">
+        <section class="check-view" id="view-check">
+          <div>
+            <p class="eyebrow" data-i18n="navCheck">Check</p>
+            <h1 class="check-title" data-i18n="checkTitle">Check a text</h1>
+            <p class="check-subtitle" data-i18n="checkSubtitle">
+              Paste text or import a file. Everything runs locally.
+            </p>
+          </div>
+
+          <div class="panel">
+            <label class="visually-hidden" for="check-input" data-i18n="inputLabel"
+              >Text to check</label
+            >
+            <textarea
+              id="check-input"
+              class="check-textarea"
+              data-i18n-ph="inputPlaceholder"
+              placeholder="Paste your text here…"
+              spellcheck="false"
+            ></textarea>
+            <div class="check-actions">
+              <button type="button" class="button button-primary" id="analyze-btn" data-i18n="analyze">
+                Analyze
+              </button>
+              <label class="button button-ghost" for="file-input" data-i18n="importFile">
+                Import file (.txt, .docx, .pdf)
+              </label>
+              <input
+                id="file-input"
+                type="file"
+                accept=".txt,.md,.docx,.pdf,text/plain"
+                hidden
+              />
+              <button type="button" class="button button-ghost" id="clear-btn" data-i18n="clear">
+                Clear
+              </button>
+            </div>
+            <p class="status-line" id="status-line" role="status"></p>
+          </div>
+
+          <div class="panel" id="result-panel" hidden>
+            <div class="result-head">
+              <span class="score-badge" id="result-score">0</span>
+              <span class="level-badge level-low" id="result-level">Low</span>
+            </div>
+            <div class="result-meta" id="result-meta"></div>
+
+            <h2 class="result-section-title" data-i18n="findingsTitle">Findings</h2>
+            <ul class="findings-list" id="findings-list"></ul>
+
+            <h2 class="result-section-title" data-i18n="fragmentsTitle">
+              Flagged fragments
+            </h2>
+            <div class="fragment-preview" id="fragment-preview"></div>
+          </div>
+        </section>
+
+        <section class="empty-state" id="view-placeholder" hidden>
           <div class="empty-card">
-            <p class="eyebrow" id="section-label">Check</p>
+            <p class="eyebrow" id="section-label">Database</p>
             <h1>Text Origin Check</h1>
             <p class="empty-text" id="section-text">
               Nothing here yet. This workspace is ready for the first feature.
