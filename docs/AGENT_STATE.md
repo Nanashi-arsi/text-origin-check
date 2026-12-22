@@ -4,7 +4,8 @@
 
 - Text Origin Check, offline local-first desktop app (Rust + Tauri 2, Windows first).
 - Package com.textorigincheck, current version 0.5.0 (0.4.0 was Check screen).
-- Last feature commit: 8b578a1 (0.5.0 database). Branch: arena/031772a6-text-origin-check.
+- Last feature commit: 8b578a1 (0.5.0 database); Windows exe build workflow added after
+  (5412357..e87e9ab, run 51101418581 green). Branch: arena/031772a6-text-origin-check.
 - Phase 0 skeleton, Phase 1 heuristic engine and Check screen are done.
 - Local database and history are implemented. Plagiarism comparison is not implemented yet.
 
@@ -27,12 +28,14 @@
 - User corpus for calibration: 30 own human works, 2 generated, 3 generated and edited.
   Corpus is not in the repo; corpus/ folder at repo root is git-ignored and stays local.
 - Console harness toc-eval evaluates a labelled corpus (human/ai/ai_edited) and exports CSV.
-- Agent sandbox has no Rust toolchain: cargo test/build cannot be verified here.
-  UI build (tsc + Vite) and Tauri config validation were verified here.
+- Agent sandbox has no Rust toolchain; Rust is verified via GitHub Actions
+  windows-latest build (.github/workflows/build-windows.yml). Two core compile
+  errors (float min ambiguity, slice compare) were found and fixed by that build.
+  UI build (tsc + Vite) verified here.
 
 ## Open questions and next steps
 
-- User to run cargo test and cargo tauri dev locally and report any errors.
+- User to download the exe artifact from the latest green Actions run and test locally.
 - User to run toc-eval on the own corpus; then calibrate weights and thresholds.
 - Next feature: plagiarism comparison against local documents (shingles/winnowing in core).
 - Calibration on the user corpus is still pending and can run in parallel with the above.
