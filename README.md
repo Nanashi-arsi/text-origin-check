@@ -7,7 +7,8 @@ no network access at runtime.
 
 - Package identifier: `com.textorigincheck`
 - Status: Phase 1 — core text heuristics implemented; UI features, file
-  import, and the local database come in later phases.
+  import, and the local database come in later phases. Release history
+  is tracked in `CHANGELOG.md`.
 
 ## Layout
 
