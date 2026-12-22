@@ -3,7 +3,7 @@
 ## Current phase
 
 - Text Origin Check, offline local-first desktop app (Rust + Tauri 2, Windows first).
-- Package com.textorigincheck, current version 0.6.0 (0.5.0 was database).
+- Package com.textorigincheck, current version 0.6.1 (0.6.0 report/settings, 0.5.0 database).
 - Last feature commit: 8b578a1 (0.5.0 database); exe build workflow after (5412357..42cb93a,
   run 51102876705 green). Branch: arena/031772a6-text-origin-check.
 - Phase 0 skeleton, Phase 1 heuristic engine and Check screen are done.
@@ -26,7 +26,8 @@
 - History screen: list with scores, detail view with findings and fragment highlights, delete.
 - Report redesigned (0.6.0): donut with score out of 100, one-line verdict, group bars
   (5 capped groups), findings table, per-window bars. Shared renderReportInto for Check/History.
-- Navigation keeps tabs; section switch animates (view-enter fade/slide) and resets scroll.
+- Navigation is a single scrollable page (0.6.1): sections stacked, sidebar buttons
+  smooth-scroll via scrollIntoView, IntersectionObserver spy highlights the active button.
 - Settings screen is real: theme/lang synced with sidebar, autosave, fragment highlight,
   analysis window size (120/180/260/360 via analyze_with_window), risk thresholds (levelOf
   uses settings, defaults 38/62). Persisted in localStorage text-origin-check-settings.

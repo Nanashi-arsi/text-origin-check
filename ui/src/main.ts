@@ -484,32 +484,24 @@ const viewHistory = document.querySelector<HTMLElement>("#view-history")!;
 const viewSettings = document.querySelector<HTMLElement>("#view-settings")!;
 const contentArea = document.querySelector<HTMLElement>(".content")!;
 const navItems = document.querySelectorAll<HTMLButtonElement>(".nav-item");
-let activeSection = "check";
 
-function showSection(section: string) {
-  if (section === activeSection) {
-    return;
-  }
-  activeSection = section;
+const SECTION_ELEMENTS: Record<string, HTMLElement> = {
+  check: viewCheck,
+  database: viewDatabase,
+  history: viewHistory,
+  settings: viewSettings,
+};
+
+function setActiveNav(section: string) {
   navItems.forEach((item) => {
     item.classList.toggle("is-active", item.dataset.section === section);
   });
-  viewCheck.hidden = section !== "check";
-  viewDatabase.hidden = section !== "database";
-  viewHistory.hidden = section !== "history";
-  viewSettings.hidden = section !== "settings";
-  const target =
-    section === "database"
-      ? viewDatabase
-      : section === "history"
-        ? viewHistory
-        : section === "settings"
-          ? viewSettings
-          : viewCheck;
-  target.classList.remove("view-enter");
-  void target.offsetWidth;
-  target.classList.add("view-enter");
-  contentArea.scrollTop = 0;
+}
+
+function showSection(section: string) {
+  const target = SECTION_ELEMENTS[section] ?? viewCheck;
+  setActiveNav(SECTION_ELEMENTS[section] ? section : "check");
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
   if (section === "settings") {
     void loadAppStatus();
   } else if (section === "database") {
@@ -518,6 +510,23 @@ function showSection(section: string) {
     void loadChecks();
   }
 }
+
+const sectionSpy = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) {
+        continue;
+      }
+      for (const [section, element] of Object.entries(SECTION_ELEMENTS)) {
+        if (entry.target === element) {
+          setActiveNav(section);
+        }
+      }
+    }
+  },
+  { root: contentArea, rootMargin: "-15% 0px -75% 0px", threshold: 0 },
+);
+Object.values(SECTION_ELEMENTS).forEach((element) => sectionSpy.observe(element));
 
 navItems.forEach((item) => {
   item.addEventListener("click", () => {
