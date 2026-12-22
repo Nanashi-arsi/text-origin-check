@@ -28,6 +28,8 @@
 - User corpus for calibration: 30 own human works, 2 generated, 3 generated and edited.
   Corpus is not in the repo; corpus/ folder at repo root is git-ignored and stays local.
 - Console harness toc-eval evaluates a labelled corpus (human/ai/ai_edited) and exports CSV.
+- Calibration point: school project-passport text (RU, 927 words, markdown tables) scored
+  25.5 low via Python mirror; top flags: few short sentences, list/table lines, repeated starts.
 - Agent sandbox has no Rust toolchain; Rust is verified via GitHub Actions
   windows-latest build (.github/workflows/build-windows.yml). Two core compile
   errors (float min ambiguity, slice compare) were found and fixed by that build.
