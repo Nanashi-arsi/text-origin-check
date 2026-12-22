@@ -3,10 +3,10 @@
 ## Current phase
 
 - Text Origin Check, offline local-first desktop app (Rust + Tauri 2, Windows first).
-- Package com.textorigincheck, current version 0.4.0 (0.3.0 was themes).
-- Last feature commit: 85db232 (0.4.0 Check screen). Branch: arena/031772a6-text-origin-check.
-- Phase 0 skeleton and Phase 1 heuristic engine are done. Check screen is implemented.
-- Database, history and plagiarism comparison are not implemented yet.
+- Package com.textorigincheck, current version 0.5.0 (0.4.0 was Check screen).
+- Last feature commit: 8b578a1 (0.5.0 database). Branch: arena/031772a6-text-origin-check.
+- Phase 0 skeleton, Phase 1 heuristic engine and Check screen are done.
+- Local database and history are implemented. Plagiarism comparison is not implemented yet.
 
 ## Known facts
 
@@ -19,7 +19,10 @@
 - UI languages RU/EN via STRINGS and t() in ui/src/main.ts, choice stored in localStorage.
 - Finding detail texts from core are in Russian only, even in EN interface.
 - Themes: light warm and dark, clean gradients without patterns, balanced density.
-- DB layer is a SQLite connection stub only (src-tauri/src/db.rs), no schema, no history yet.
+- SQLite schema v1 in src-tauri/src/db.rs: documents and checks tables, FK set-null on
+  document delete. Every analysis auto-saves a check record with full report JSON and text.
+- Database screen: add from file, save checked text, open, delete, send to Check.
+- History screen: list with scores, detail view with findings and fragment highlights, delete.
 - Shingles, winnowing and similarity in core are still stubs.
 - User corpus for calibration: 30 own human works, 2 generated, 3 generated and edited.
   Corpus is not in the repo; corpus/ folder at repo root is git-ignored and stays local.
@@ -31,8 +34,8 @@
 
 - User to run cargo test and cargo tauri dev locally and report any errors.
 - User to run toc-eval on the own corpus; then calibrate weights and thresholds.
-- Next feature choice: local database with history and documents, or calibration first.
-- After database: plagiarism comparison against local documents (shingles/winnowing).
+- Next feature: plagiarism comparison against local documents (shingles/winnowing in core).
+- Calibration on the user corpus is still pending and can run in parallel with the above.
 - Decide EN localization of core finding details if EN interface needs it fully.
 
 ## Working rules for this project
