@@ -107,6 +107,15 @@
               <button type="button" class="button button-ghost" id="clear-btn" data-i18n="clear">
                 Clear
               </button>
+              <button
+                type="button"
+                class="button button-ghost"
+                id="save-doc-btn"
+                data-i18n="saveToDatabase"
+                disabled
+              >
+                Save to database
+              </button>
             </div>
             <p class="status-line" id="status-line" role="status"></p>
           </div>
@@ -125,6 +134,94 @@
               Flagged fragments
             </h2>
             <div class="fragment-preview" id="fragment-preview"></div>
+          </div>
+        </section>
+
+        <section class="check-view" id="view-database" hidden>
+          <div>
+            <p class="eyebrow" data-i18n="navDatabase">Database</p>
+            <h1 class="check-title" data-i18n="databaseTitle">Document database</h1>
+            <p class="check-subtitle" data-i18n="databaseSubtitle">
+              Documents are stored only on this device.
+            </p>
+          </div>
+
+          <div class="panel">
+            <input
+              id="db-title-input"
+              class="text-input"
+              type="text"
+              data-i18n-ph="docTitlePlaceholder"
+              placeholder="Document title (optional)"
+            />
+            <div class="check-actions">
+              <label class="button button-primary" for="db-file-input" data-i18n="addFromFile">
+                Add from file
+              </label>
+              <input
+                id="db-file-input"
+                type="file"
+                accept=".txt,.md,.docx,.pdf,text/plain"
+                hidden
+              />
+            </div>
+            <p class="status-line" id="db-status" role="status"></p>
+          </div>
+
+          <div class="panel">
+            <h2 class="result-section-title" data-i18n="documentsTitle">Documents</h2>
+            <ul class="items-list" id="documents-list"></ul>
+          </div>
+
+          <div class="panel" id="document-detail" hidden>
+            <h2 class="result-section-title" id="document-detail-title"></h2>
+            <div class="result-meta" id="document-detail-meta"></div>
+            <div class="fragment-preview detail-content" id="document-detail-content"></div>
+            <div class="check-actions">
+              <button type="button" class="button button-primary" id="check-doc-btn" data-i18n="checkThis">
+                Check this document
+              </button>
+              <button type="button" class="button button-ghost" id="delete-doc-btn" data-i18n="delete">
+                Delete
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="check-view" id="view-history" hidden>
+          <div>
+            <p class="eyebrow" data-i18n="navHistory">History</p>
+            <h1 class="check-title" data-i18n="historyTitle">Check history</h1>
+            <p class="check-subtitle" data-i18n="historySubtitle">
+              Past checks stored only on this device.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="check-actions" style="margin-top: 0">
+              <button type="button" class="button button-ghost" id="history-refresh" data-i18n="refresh">
+                Refresh
+              </button>
+            </div>
+            <p class="status-line" id="history-status" role="status"></p>
+            <ul class="items-list" id="checks-list"></ul>
+          </div>
+
+          <div class="panel" id="check-detail" hidden>
+            <div class="result-head">
+              <span class="score-badge" id="hist-score">0</span>
+              <span class="level-badge level-low" id="hist-level">Low</span>
+            </div>
+            <div class="result-meta" id="hist-meta"></div>
+            <h2 class="result-section-title" data-i18n="findingsTitle">Findings</h2>
+            <ul class="findings-list" id="hist-findings"></ul>
+            <h2 class="result-section-title" data-i18n="fragmentsTitle">Flagged fragments</h2>
+            <div class="fragment-preview" id="hist-fragment-preview"></div>
+            <div class="check-actions">
+              <button type="button" class="button button-ghost" id="delete-check-btn" data-i18n="delete">
+                Delete
+              </button>
+            </div>
           </div>
         </section>
 

@@ -16,7 +16,15 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_status,
-            commands::analyze_text
+            commands::analyze_text,
+            commands::list_documents,
+            commands::save_document,
+            commands::get_document,
+            commands::delete_document,
+            commands::record_check,
+            commands::list_checks,
+            commands::get_check,
+            commands::delete_check
         ])
         .run(tauri::generate_context!())
         .expect("error while running Text Origin Check");

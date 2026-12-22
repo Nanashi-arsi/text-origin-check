@@ -40,7 +40,7 @@
 - Read this file first in a new session; confirm the phase in a few lines, then wait.
 - Start tasks with git log --oneline -5 and git status.
 - Locate symbols with grep, open only nearby ranges, do not paste full files in replies.
-- Do not add comments or docs mentioning AI/arena; keep UI strings via STRINGS/t().
+- Do not add comments or docs about the assistant or session origin; keep UI strings via STRINGS/t().
 - Do not change DB schema, heuristic logic or theme system unless the task says so.
 - Update this file at the end of every task (small edit) and include it in the commit.
 - Record user-visible changes in CHANGELOG.md and keep version numbers in sync.

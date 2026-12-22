@@ -36,6 +36,38 @@ interface HeuristicReport {
   windows: WindowReport[];
 }
 
+interface DocumentSummary {
+  id: string;
+  title: string;
+  source_name: string;
+  language: string;
+  word_count: number;
+  created_at: string;
+}
+
+interface DocumentRecord extends DocumentSummary {
+  content: string;
+}
+
+interface CheckSummary {
+  id: string;
+  document_id: string | null;
+  source_title: string;
+  source_name: string;
+  language: string;
+  score: number;
+  level: Level;
+  confidence: number;
+  word_count: number;
+  sentence_count: number;
+  created_at: string;
+}
+
+interface CheckRecord extends CheckSummary {
+  text: string;
+  report_json: string;
+}
+
 const STRINGS: Record<Lang, Record<string, string>> = {
   en: {
     navCheck: "Check",
@@ -55,6 +87,9 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     importing: "Reading file…",
     fileLoaded: "Loaded",
     clear: "Clear",
+    saveToDatabase: "Save to database",
+    savedToDatabase: "Saved to database",
+    saveFailed: "Could not save to the database.",
     findingsTitle: "Findings",
     fragmentsTitle: "Flagged fragments",
     emptyInput: "Paste some text first.",
@@ -77,6 +112,23 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     windowFindings: "Findings in this fragment",
     placeholderText: "The “{section}” workspace will appear here.",
     done: "Analysis complete.",
+    historySaveFailed: "The result could not be saved to history.",
+    databaseTitle: "Document database",
+    databaseSubtitle: "Documents are stored only on this device.",
+    docTitlePlaceholder: "Document title (optional)",
+    addFromFile: "Add from file",
+    documentsTitle: "Documents",
+    noDocuments: "The database is empty. Add a document from a file or save the checked text.",
+    untitled: "Untitled",
+    open: "Open",
+    delete: "Delete",
+    checkThis: "Check this document",
+    loadFailed: "Could not load data from the database.",
+    deleteFailed: "Could not delete this item.",
+    historyTitle: "Check history",
+    historySubtitle: "Past checks stored only on this device.",
+    refresh: "Refresh",
+    noHistory: "No checks yet. Run a check and it will appear here.",
   },
   ru: {
     navCheck: "Проверка",
@@ -96,6 +148,9 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     importing: "Читаю файл…",
     fileLoaded: "Загружен файл",
     clear: "Очистить",
+    saveToDatabase: "Сохранить в базу",
+    savedToDatabase: "Сохранено в базу",
+    saveFailed: "Не удалось сохранить в базу.",
     findingsTitle: "Находки",
     fragmentsTitle: "Помеченные фрагменты",
     emptyInput: "Сначала вставьте текст.",
@@ -118,6 +173,23 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     windowFindings: "Находки в этом фрагменте",
     placeholderText: "Рабочее пространство «{section}» появится здесь.",
     done: "Проверка завершена.",
+    historySaveFailed: "Результат не удалось сохранить в историю.",
+    databaseTitle: "База документов",
+    databaseSubtitle: "Документы хранятся только на этом устройстве.",
+    docTitlePlaceholder: "Название документа (необязательно)",
+    addFromFile: "Добавить из файла",
+    documentsTitle: "Документы",
+    noDocuments: "База пуста. Добавьте документ из файла или сохраните проверенный текст.",
+    untitled: "Без названия",
+    open: "Открыть",
+    delete: "Удалить",
+    checkThis: "Проверить этот документ",
+    loadFailed: "Не удалось загрузить данные из базы.",
+    deleteFailed: "Не удалось удалить этот элемент.",
+    historyTitle: "История проверок",
+    historySubtitle: "Прошлые проверки хранятся только на этом устройстве.",
+    refresh: "Обновить",
+    noHistory: "Проверок ещё нет. Запустите проверку, и она появится здесь.",
   },
 };
 
@@ -193,6 +265,8 @@ themeToggle.addEventListener("click", () => {
 const sectionLabel = document.querySelector<HTMLElement>("#section-label")!;
 const sectionText = document.querySelector<HTMLElement>("#section-text")!;
 const viewCheck = document.querySelector<HTMLElement>("#view-check")!;
+const viewDatabase = document.querySelector<HTMLElement>("#view-database")!;
+const viewHistory = document.querySelector<HTMLElement>("#view-history")!;
 const viewPlaceholder = document.querySelector<HTMLElement>("#view-placeholder")!;
 const navItems = document.querySelectorAll<HTMLButtonElement>(".nav-item");
 let activeSection = "check";
@@ -215,23 +289,34 @@ function updatePlaceholder() {
   );
 }
 
+function showSection(section: string) {
+  activeSection = section;
+  navItems.forEach((item) => {
+    item.classList.toggle("is-active", item.dataset.section === section);
+  });
+  viewCheck.hidden = section !== "check";
+  viewDatabase.hidden = section !== "database";
+  viewHistory.hidden = section !== "history";
+  viewPlaceholder.hidden = section !== "settings";
+  if (section === "settings") {
+    updatePlaceholder();
+  } else if (section === "database") {
+    void loadDocuments();
+  } else if (section === "history") {
+    void loadChecks();
+  }
+}
+
 navItems.forEach((item) => {
   item.addEventListener("click", () => {
-    navItems.forEach((other) => other.classList.remove("is-active"));
-    item.classList.add("is-active");
-    activeSection = item.dataset.section ?? "check";
-    const isCheck = activeSection === "check";
-    viewCheck.hidden = !isCheck;
-    viewPlaceholder.hidden = isCheck;
-    if (!isCheck) {
-      updatePlaceholder();
-    }
+    showSection(item.dataset.section ?? "check");
   });
 });
 
 const textInput = document.querySelector<HTMLTextAreaElement>("#check-input")!;
 const analyzeBtn = document.querySelector<HTMLButtonElement>("#analyze-btn")!;
 const clearBtn = document.querySelector<HTMLButtonElement>("#clear-btn")!;
+const saveDocBtn = document.querySelector<HTMLButtonElement>("#save-doc-btn")!;
 const fileInput = document.querySelector<HTMLInputElement>("#file-input")!;
 const statusLine = document.querySelector<HTMLElement>("#status-line")!;
 const resultPanel = document.querySelector<HTMLElement>("#result-panel")!;
@@ -242,12 +327,58 @@ const findingsList = document.querySelector<HTMLUListElement>("#findings-list")!
 const fragmentPreview = document.querySelector<HTMLElement>("#fragment-preview")!;
 const langButtons = document.querySelectorAll<HTMLButtonElement>(".lang-btn");
 
+const dbTitleInput = document.querySelector<HTMLInputElement>("#db-title-input")!;
+const dbFileInput = document.querySelector<HTMLInputElement>("#db-file-input")!;
+const dbStatus = document.querySelector<HTMLElement>("#db-status")!;
+const documentsList = document.querySelector<HTMLUListElement>("#documents-list")!;
+const documentDetail = document.querySelector<HTMLElement>("#document-detail")!;
+const documentDetailTitle = document.querySelector<HTMLElement>("#document-detail-title")!;
+const documentDetailMeta = document.querySelector<HTMLElement>("#document-detail-meta")!;
+const documentDetailContent = document.querySelector<HTMLElement>(
+  "#document-detail-content",
+)!;
+const checkDocBtn = document.querySelector<HTMLButtonElement>("#check-doc-btn")!;
+const deleteDocBtn = document.querySelector<HTMLButtonElement>("#delete-doc-btn")!;
+
+const historyRefreshBtn = document.querySelector<HTMLButtonElement>("#history-refresh")!;
+const historyStatus = document.querySelector<HTMLElement>("#history-status")!;
+const checksList = document.querySelector<HTMLUListElement>("#checks-list")!;
+const checkDetail = document.querySelector<HTMLElement>("#check-detail")!;
+const histScore = document.querySelector<HTMLElement>("#hist-score")!;
+const histLevel = document.querySelector<HTMLElement>("#hist-level")!;
+const histMeta = document.querySelector<HTMLElement>("#hist-meta")!;
+const histFindings = document.querySelector<HTMLUListElement>("#hist-findings")!;
+const histFragmentPreview = document.querySelector<HTMLElement>(
+  "#hist-fragment-preview",
+)!;
+const deleteCheckBtn = document.querySelector<HTMLButtonElement>("#delete-check-btn")!;
+
 let lastReport: HeuristicReport | null = null;
 let lastText = "";
+let currentSourceName = "";
+let lastDocuments: DocumentSummary[] = [];
+let lastChecks: CheckSummary[] = [];
+let selectedDocument: DocumentRecord | null = null;
+let selectedCheckId: string | null = null;
 
-function setStatus(message: string, isError = false) {
-  statusLine.textContent = message;
-  statusLine.classList.toggle("is-error", isError);
+function setStatus(element: HTMLElement, message: string, isError = false) {
+  element.textContent = message;
+  element.classList.toggle("is-error", isError);
+}
+
+function formatDate(value: string): string {
+  return value.slice(0, 16).replace("T", " ");
+}
+
+function currentTitle(text: string): string {
+  if (currentSourceName) {
+    return currentSourceName;
+  }
+  const firstLine = text
+    .split("\n")
+    .map((line) => line.trim())
+    .find((line) => line.length > 0);
+  return firstLine ? firstLine.slice(0, 80) : t("untitled");
 }
 
 function applyLanguage(lang: Lang, persist: boolean) {
@@ -268,6 +399,8 @@ function applyLanguage(lang: Lang, persist: boolean) {
   });
   updateThemeControls();
   updatePlaceholder();
+  renderDocuments();
+  renderChecks();
   if (lastReport) {
     renderResult(lastReport, lastText);
   }
@@ -327,10 +460,14 @@ function byteOffsetMap(text: string): Map<number, number> {
   return map;
 }
 
-function renderFragments(text: string, report: HeuristicReport) {
-  fragmentPreview.replaceChildren();
+function renderFragments(
+  text: string,
+  report: HeuristicReport,
+  container: HTMLElement,
+) {
+  container.replaceChildren();
   if (report.windows.length === 0) {
-    fragmentPreview.textContent = text;
+    container.textContent = text;
     return;
   }
   const byteMap = byteOffsetMap(text);
@@ -378,14 +515,14 @@ function renderFragments(text: string, report: HeuristicReport) {
       const span = document.createElement("span");
       span.className = "frag-high";
       span.append(node);
-      fragmentPreview.append(span);
+      container.append(span);
     } else if (bestScore >= 38) {
       const span = document.createElement("span");
       span.className = "frag-medium";
       span.append(node);
-      fragmentPreview.append(span);
+      container.append(span);
     } else {
-      fragmentPreview.append(node);
+      container.append(node);
     }
   }
 }
@@ -450,28 +587,42 @@ function renderResult(report: HeuristicReport, text: string) {
     item.append(head, details);
     findingsList.append(item);
   }
-  renderFragments(text, report);
+  renderFragments(text, report, fragmentPreview);
 }
+
+textInput.addEventListener("input", () => {
+  saveDocBtn.disabled = !textInput.value.trim();
+});
 
 analyzeBtn.addEventListener("click", async () => {
   const text = textInput.value;
   if (!text.trim()) {
-    setStatus(t("emptyInput"), true);
+    setStatus(statusLine, t("emptyInput"), true);
     return;
   }
   analyzeBtn.disabled = true;
   analyzeBtn.textContent = t("analyzing");
-  setStatus("");
+  setStatus(statusLine, "");
   try {
     const report = await invoke<HeuristicReport>("analyze_text", { text });
     lastReport = report;
     lastText = text;
     renderResult(report, text);
-    setStatus(
-      `${t("done")} ${report.word_count} ${t("words")}, ${report.sentence_count} ${t("sentences")}.`,
-    );
+    const doneMessage = `${t("done")} ${report.word_count} ${t("words")}, ${report.sentence_count} ${t("sentences")}.`;
+    try {
+      await invoke<CheckSummary>("record_check", {
+        title: currentTitle(text),
+        sourceName: currentSourceName,
+        documentId: null,
+        text,
+        report,
+      });
+      setStatus(statusLine, doneMessage);
+    } catch {
+      setStatus(statusLine, `${doneMessage} ${t("historySaveFailed")}`);
+    }
   } catch {
-    setStatus(t("analyzeFailed"), true);
+    setStatus(statusLine, t("analyzeFailed"), true);
   } finally {
     analyzeBtn.disabled = false;
     analyzeBtn.textContent = t("analyze");
@@ -480,12 +631,48 @@ analyzeBtn.addEventListener("click", async () => {
 
 clearBtn.addEventListener("click", () => {
   textInput.value = "";
+  currentSourceName = "";
+  saveDocBtn.disabled = true;
   lastReport = null;
   lastText = "";
   resultPanel.hidden = true;
-  setStatus("");
+  setStatus(statusLine, "");
   textInput.focus();
 });
+
+saveDocBtn.addEventListener("click", async () => {
+  const content = textInput.value;
+  if (!content.trim()) {
+    return;
+  }
+  saveDocBtn.disabled = true;
+  try {
+    await invoke<DocumentSummary>("save_document", {
+      title: currentTitle(content),
+      sourceName: currentSourceName,
+      content,
+    });
+    setStatus(statusLine, `${t("savedToDatabase")}.`);
+  } catch {
+    setStatus(statusLine, t("saveFailed"), true);
+  } finally {
+    saveDocBtn.disabled = !textInput.value.trim();
+  }
+});
+
+function importErrorMessage(error: unknown): string {
+  const code = error instanceof Error ? error.message : "";
+  if (code === "unsupported-format") {
+    return t("unsupportedFile");
+  }
+  if (code === "pdf-no-text") {
+    return t("pdfNoText");
+  }
+  if (code === "invalid-docx") {
+    return t("invalidDocx");
+  }
+  return t("importFailed");
+}
 
 fileInput.addEventListener("change", async () => {
   const file = fileInput.files?.[0];
@@ -493,27 +680,268 @@ fileInput.addEventListener("change", async () => {
   if (!file) {
     return;
   }
-  setStatus(t("importing"));
+  setStatus(statusLine, t("importing"));
   try {
     const text = await readTextFile(file);
     textInput.value = text;
+    currentSourceName = file.name;
+    saveDocBtn.disabled = !text.trim();
     lastReport = null;
     lastText = "";
     resultPanel.hidden = true;
-    setStatus(`${t("fileLoaded")}: ${file.name}`);
+    setStatus(statusLine, `${t("fileLoaded")}: ${file.name}`);
   } catch (error) {
-    const code = error instanceof Error ? error.message : "";
-    const message =
-      code === "unsupported-format"
-        ? t("unsupportedFile")
-        : code === "pdf-no-text"
-          ? t("pdfNoText")
-          : code === "invalid-docx"
-            ? t("invalidDocx")
-            : t("importFailed");
-    setStatus(message, true);
+    setStatus(statusLine, importErrorMessage(error), true);
+  }
+});
+
+function smallButton(label: string, onClick: () => void): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button button-ghost";
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function renderDocuments() {
+  documentsList.replaceChildren();
+  if (lastDocuments.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "item-row";
+    const main = document.createElement("div");
+    main.className = "item-main";
+    main.textContent = t("noDocuments");
+    empty.append(main);
+    documentsList.append(empty);
+    return;
+  }
+  for (const doc of lastDocuments) {
+    const row = document.createElement("li");
+    row.className = "item-row";
+    const main = document.createElement("div");
+    main.className = "item-main";
+    const title = document.createElement("span");
+    title.className = "item-title";
+    title.textContent = doc.title || t("untitled");
+    const meta = document.createElement("span");
+    meta.className = "item-meta";
+    meta.textContent = `${formatDate(doc.created_at)} · ${doc.language} · ${doc.word_count} ${t("words")}`;
+    main.append(title, meta);
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+    actions.append(
+      smallButton(t("open"), () => void openDocument(doc.id)),
+      smallButton(t("delete"), () => void deleteDocument(doc.id)),
+    );
+    row.append(main, actions);
+    documentsList.append(row);
+  }
+}
+
+async function loadDocuments() {
+  try {
+    lastDocuments = await invoke<DocumentSummary[]>("list_documents");
+    renderDocuments();
+    if (selectedDocument) {
+      await openDocument(selectedDocument.id, true);
+    }
+  } catch {
+    setStatus(dbStatus, t("loadFailed"), true);
+  }
+}
+
+async function openDocument(id: string, keepStatus = false) {
+  try {
+    const record = await invoke<DocumentRecord | null>("get_document", { id });
+    if (!record) {
+      setStatus(dbStatus, t("loadFailed"), true);
+      return;
+    }
+    selectedDocument = record;
+    documentDetail.hidden = false;
+    documentDetailTitle.textContent = record.title || t("untitled");
+    documentDetailMeta.textContent = [
+      formatDate(record.created_at),
+      record.language,
+      `${record.content.split(/\s+/).filter(Boolean).length} ${t("words")}`,
+    ].join(" · ");
+    documentDetailContent.textContent = record.content;
+    if (!keepStatus) {
+      setStatus(dbStatus, `${t("fileLoaded")}: ${record.title || t("untitled")}`);
+    }
+  } catch {
+    setStatus(dbStatus, t("loadFailed"), true);
+  }
+}
+
+async function deleteDocument(id: string) {
+  try {
+    await invoke<boolean>("delete_document", { id });
+    if (selectedDocument?.id === id) {
+      selectedDocument = null;
+      documentDetail.hidden = true;
+    }
+    await loadDocuments();
+  } catch {
+    setStatus(dbStatus, t("deleteFailed"), true);
+  }
+}
+
+dbFileInput.addEventListener("change", async () => {
+  const file = dbFileInput.files?.[0];
+  dbFileInput.value = "";
+  if (!file) {
+    return;
+  }
+  setStatus(dbStatus, t("importing"));
+  try {
+    const content = await readTextFile(file);
+    const title = dbTitleInput.value.trim() || file.name;
+    await invoke<DocumentSummary>("save_document", {
+      title,
+      sourceName: file.name,
+      content,
+    });
+    dbTitleInput.value = "";
+    setStatus(dbStatus, `${t("savedToDatabase")}: ${title}`);
+    await loadDocuments();
+  } catch (error) {
+    setStatus(dbStatus, importErrorMessage(error), true);
+  }
+});
+
+checkDocBtn.addEventListener("click", () => {
+  if (!selectedDocument) {
+    return;
+  }
+  textInput.value = selectedDocument.content;
+  currentSourceName = selectedDocument.source_name || selectedDocument.title;
+  saveDocBtn.disabled = !selectedDocument.content.trim();
+  lastReport = null;
+  lastText = "";
+  resultPanel.hidden = true;
+  showSection("check");
+  setStatus(statusLine, `${t("fileLoaded")}: ${selectedDocument.title || t("untitled")}`);
+});
+
+deleteDocBtn.addEventListener("click", () => {
+  if (selectedDocument) {
+    void deleteDocument(selectedDocument.id);
+  }
+});
+
+function renderChecks() {
+  checksList.replaceChildren();
+  if (lastChecks.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "item-row";
+    const main = document.createElement("div");
+    main.className = "item-main";
+    main.textContent = t("noHistory");
+    empty.append(main);
+    checksList.append(empty);
+    return;
+  }
+  for (const check of lastChecks) {
+    const row = document.createElement("li");
+    row.className = "item-row";
+    const main = document.createElement("div");
+    main.className = "item-main";
+    const title = document.createElement("span");
+    title.className = "item-title";
+    title.textContent = check.source_title || t("untitled");
+    const meta = document.createElement("span");
+    meta.className = "item-meta";
+    meta.textContent = `${formatDate(check.created_at)} · ${check.language} · ${check.word_count} ${t("words")}`;
+    main.append(title, meta);
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+    const score = document.createElement("span");
+    score.className = "item-score";
+    score.textContent = String(Math.round(check.score));
+    const badge = document.createElement("span");
+    badge.className = `level-badge level-${check.level}`;
+    badge.textContent = levelText(check.level);
+    actions.append(
+      score,
+      badge,
+      smallButton(t("open"), () => void openCheck(check.id)),
+      smallButton(t("delete"), () => void deleteCheck(check.id)),
+    );
+    row.append(main, actions);
+    checksList.append(row);
+  }
+}
+
+async function loadChecks() {
+  try {
+    lastChecks = await invoke<CheckSummary[]>("list_checks", { limit: 100 });
+    renderChecks();
+  } catch {
+    setStatus(historyStatus, t("loadFailed"), true);
+  }
+}
+
+async function openCheck(id: string) {
+  try {
+    const record = await invoke<CheckRecord | null>("get_check", { id });
+    if (!record) {
+      setStatus(historyStatus, t("loadFailed"), true);
+      return;
+    }
+    const report = JSON.parse(record.report_json) as HeuristicReport;
+    selectedCheckId = record.id;
+    checkDetail.hidden = false;
+    histScore.textContent = String(Math.round(record.score));
+    histLevel.textContent = levelText(record.level);
+    histLevel.className = `level-badge level-${record.level}`;
+    histMeta.textContent = [
+      formatDate(record.created_at),
+      `${t("language")}: ${record.language}`,
+      `${t("confidence")}: ${record.confidence.toFixed(2)}`,
+      `${record.word_count} ${t("words")}`,
+      `${record.sentence_count} ${t("sentences")}`,
+    ].join(" · ");
+    histFindings.replaceChildren();
+    if (report.findings.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "finding-item";
+      empty.textContent = t("noFindings");
+      histFindings.append(empty);
+    } else {
+      for (const finding of report.findings.slice(0, 8)) {
+        histFindings.append(findingElement(finding));
+      }
+    }
+    renderFragments(record.text, report, histFragmentPreview);
+    setStatus(historyStatus, "");
+  } catch {
+    setStatus(historyStatus, t("loadFailed"), true);
+  }
+}
+
+async function deleteCheck(id: string) {
+  try {
+    await invoke<boolean>("delete_check", { id });
+    if (selectedCheckId === id) {
+      selectedCheckId = null;
+      checkDetail.hidden = true;
+    }
+    await loadChecks();
+  } catch {
+    setStatus(historyStatus, t("deleteFailed"), true);
+  }
+}
+
+historyRefreshBtn.addEventListener("click", () => void loadChecks());
+
+deleteCheckBtn.addEventListener("click", () => {
+  if (selectedCheckId) {
+    void deleteCheck(selectedCheckId);
   }
 });
 
 applyTheme(storedTheme() ?? systemTheme(), false);
 applyLanguage(currentLang, false);
+saveDocBtn.disabled = true;

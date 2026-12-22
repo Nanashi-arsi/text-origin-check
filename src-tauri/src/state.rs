@@ -20,6 +20,17 @@ impl AppState {
         self.connection.lock().is_ok()
     }
 
+    pub fn with_connection<T>(
+        &self,
+        operation: impl FnOnce(&Connection) -> crate::db::DbResult<T>,
+    ) -> crate::db::DbResult<T> {
+        let connection = self
+            .connection
+            .lock()
+            .map_err(|_| -> Box<dyn std::error::Error> { "database lock poisoned".into() })?;
+        operation(&connection)
+    }
+
     #[allow(dead_code)]
     pub fn database_path(&self) -> &Path {
         &self.database_path

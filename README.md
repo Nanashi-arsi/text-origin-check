@@ -6,10 +6,11 @@ examines writing patterns with plain heuristics. No accounts, no cloud,
 no network access at runtime.
 
 - Package identifier: `com.textorigincheck`
-- Status: core text heuristics and the Check screen (paste or import a
-  .txt/.docx/.pdf file, score with highlighted fragments) are
-  implemented; the local database and plagiarism comparison come in
-  later phases. Release history is tracked in `CHANGELOG.md`.
+- Status: core text heuristics, the Check screen (paste or import a
+  .txt/.docx/.pdf file, score with highlighted fragments), and the
+  local SQLite database with document storage and check history are
+  implemented; plagiarism comparison comes in later phases. Release
+  history is tracked in `CHANGELOG.md`.
 
 ## Layout
 
