@@ -180,7 +180,7 @@ fn combined_score(window_scores: &[f64]) -> f64 {
 }
 
 fn confidence_for(word_count: usize, sentence_count: usize) -> f64 {
-    let mut confidence = if word_count < 80 {
+    let mut confidence: f64 = if word_count < 80 {
         0.15
     } else if word_count < 180 {
         0.35
